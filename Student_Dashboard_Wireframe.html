@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKSU Hostel Portal — Student Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0F2744;
+    --blue: #1B4F8A;
+    --accent: #3B82F6;
+    --sky: #60A5FA;
+    --mint: #10B981;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --light: #EFF6FF;
+    --muted: #94A3B8;
+    --card: #FFFFFF;
+    --bg: #F0F6FF;
+    --border: #DBEAFE;
+    --text: #0F172A;
+    --subtext: #475569;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 240px;
+    background: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .sidebar-logo .school { font-family: 'Syne', sans-serif; font-size: 13px; color: var(--sky); letter-spacing: 1.5px; text-transform: uppercase; }
+  .sidebar-logo .app-name { font-family: 'Syne', sans-serif; font-size: 18px; color: white; font-weight: 800; margin-top: 2px; }
+
+  .sidebar-user {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--sky));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: white; font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .user-info .name { color: white; font-size: 13px; font-weight: 600; }
+  .user-info .matric { color: var(--muted); font-size: 11px; }
+
+  .nav { padding: 16px 12px; flex: 1; }
+
+  .nav-label {
+    color: rgba(255,255,255,0.3);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 12px 6px;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: rgba(255,255,255,0.6);
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: white; }
+  .nav-item.active { background: var(--accent); color: white; font-weight: 600; }
+
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 20px;
+  }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-left h1 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--navy); }
+  .topbar-left p { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+
+  .notif-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: var(--light);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    position: relative;
+    font-size: 17px;
+  }
+
+  .notif-dot {
+    position: absolute;
+    top: 6px; right: 7px;
+    width: 8px; height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    border: 2px solid white;
+  }
+
+  .session-badge {
+    background: var(--light);
+    border: 1px solid var(--border);
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  /* ── CONTENT ── */
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* ── STATUS BANNER ── */
+  .status-banner {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    border-radius: 16px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .status-banner::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+
+  .status-banner::after {
+    content: '';
+    position: absolute;
+    right: 60px; bottom: -60px;
+    width: 160px; height: 160px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+
+  .status-banner-left { z-index: 1; }
+  .status-banner-left .label { font-size: 12px; color: rgba(255,255,255,0.6); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+  .status-banner-left h2 { font-family: 'Syne', sans-serif; font-size: 26px; color: white; font-weight: 800; }
+  .status-banner-left .sub { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 6px; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16,185,129,0.2);
+    border: 1px solid rgba(16,185,129,0.4);
+    color: #6EE7B7;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-top: 12px;
+  }
+
+  .status-pill .dot { width: 6px; height: 6px; background: var(--mint); border-radius: 50%; animation: pulse 1.5s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .room-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 20px 24px;
+    z-index: 1;
+    text-align: right;
+    backdrop-filter: blur(10px);
+  }
+
+  .room-card .room-label { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; }
+  .room-card .room-num { font-family: 'Syne', sans-serif; font-size: 32px; color: white; font-weight: 800; line-height: 1; margin: 4px 0; }
+  .room-card .room-detail { font-size: 12px; color: rgba(255,255,255,0.65); }
+
+  /* ── STATS ROW ── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+
+  .stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: box-shadow 0.2s;
+  }
+
+  .stat-card:hover { box-shadow: 0 8px 24px rgba(59,130,246,0.1); }
+
+  .stat-icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .stat-icon.blue { background: #EFF6FF; }
+  .stat-icon.green { background: #ECFDF5; }
+  .stat-icon.amber { background: #FFFBEB; }
+  .stat-icon.purple { background: #F5F3FF; }
+
+  .stat-info .value { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--navy); }
+  .stat-info .label { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 18px 22px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-header h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; color: var(--navy); }
+  .card-header .see-all { font-size: 12px; color: var(--accent); font-weight: 600; cursor: pointer; }
+
+  .card-body { padding: 18px 22px; }
+
+  /* ── PREFERENCE PROGRESS ── */
+  .pref-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F1F5F9;
+  }
+
+  .pref-step:last-child { border-bottom: none; }
+
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .step-num.done { background: #ECFDF5; color: var(--mint); }
+  .step-num.active { background: #EFF6FF; color: var(--accent); }
+  .step-num.pending { background: #F8FAFC; color: var(--muted); }
+
+  .step-info { flex: 1; }
+  .step-info .step-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .step-info .step-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .step-status { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+  .step-status.done { background: #ECFDF5; color: var(--mint); }
+  .step-status.active { background: #EFF6FF; color: var(--accent); }
+  .step-status.pending { background: #F8FAFC; color: var(--muted); }
+
+  .progress-bar-wrap { margin: 14px 0 6px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .progress-track { height: 8px; background: var(--light); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--sky)); }
+
+  /* ── ROOMMATES ── */
+  .roommate-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F1F5F9;
+  }
+
+  .roommate-item:last-child { border-bottom: none; }
+
+  .rm-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; color: white;
+    flex-shrink: 0;
+  }
+
+  .rm-info .rm-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .rm-info .rm-dept { font-size: 11px; color: var(--muted); }
+
+  .rm-match {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mint);
+    background: #ECFDF5;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  /* ── NOTIFICATIONS ── */
+  .notif-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #F1F5F9;
+    align-items: flex-start;
+  }
+
+  .notif-item:last-child { border-bottom: none; }
+
+  .notif-icon {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .notif-icon.blue { background: #EFF6FF; }
+  .notif-icon.green { background: #ECFDF5; }
+  .notif-icon.amber { background: #FFFBEB; }
+
+  .notif-text .title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .notif-text .time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .notif-text .desc { font-size: 12px; color: var(--subtext); margin-top: 3px; }
+
+  /* ── ACTIONS ── */
+  .actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+  .action-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .action-btn:hover { border-color: var(--accent); background: var(--light); }
+  .action-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .action-btn.primary:hover { background: var(--blue); border-color: var(--blue); }
+
+  .action-btn .btn-icon { font-size: 18px; }
+  .action-btn .btn-label { font-size: 12.5px; font-weight: 600; color: inherit; }
+  .action-btn.primary .btn-label { color: white; }
+
+  /* ── HOSTEL MAP CARD ── */
+  .hostel-map {
+    background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    min-height: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .hostel-map .map-emoji { font-size: 48px; margin-bottom: 8px; }
+  .hostel-map .map-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; color: var(--navy); }
+  .hostel-map .map-sub { font-size: 12px; color: var(--subtext); margin-top: 4px; }
+
+  .location-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-top: 10px;
+  }
+
+  /* ── COMPLAINT BTN ── */
+  .complaint-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1.5px dashed #CBD5E1;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    margin-top: 10px;
+  }
+
+  .complaint-btn:hover { border-color: var(--red); color: var(--red); background: #FEF2F2; }
+
+  /* ── WIREFRAME BADGE ── */
+  .wireframe-badge {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--navy);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── TOOLTIP LABELS (wireframe annotations) ── */
+  .annot {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--muted);
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  /* responsive hint */
+  @media (max-width: 900px) {
+    .sidebar { width: 60px; }
+    .sidebar-logo .app-name, .sidebar-logo .school, .user-info, .nav-item span, .nav-label { display: none; }
+    .main { margin-left: 60px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="school">AKSU Portal</div>
+    <div class="app-name">HostelAI</div>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="avatar">UA</div>
+    <div class="user-info">
+      <div class="name">Ubong Augustine</div>
+      <div class="matric">CSC/2021/0042</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-label">Main</div>
+    <a class="nav-item active">
+      <span class="icon">🏠</span>
+      <span>Dashboard</span>
+    </a>
+    <a class="nav-item">
+      <span class="icon">🛏️</span>
+      <span>My Room</span>
+    </a>
+    <a class="nav-item">
+      <span class="icon">👥</span>
+      <span>Roommates</span>
+    </a>
+    <a class="nav-item">
+      <span class="icon">📋</span>
+      <span>Preferences</span>
+    </a>
+
+    <div class="nav-label" style="margin-top:12px">Support</div>
+    <a class="nav-item">
+      <span class="icon">🔔</span>
+      <span>Notifications</span>
+      <span class="nav-badge">3</span>
+    </a>
+    <a class="nav-item">
+      <span class="icon">🔧</span>
+      <span>Complaints</span>
+    </a>
+    <a class="nav-item">
+      <span class="icon">📢</span>
+      <span>Announcements</span>
+    </a>
+    <a class="nav-item">
+      <span class="icon">❓</span>
+      <span>Help & Rules</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a class="nav-item">
+      <span class="icon">⚙️</span>
+      <span>Settings</span>
+    </a>
+    <a class="nav-item" style="color:#EF4444">
+      <span class="icon">🚪</span>
+      <span>Logout</span>
+    </a>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Student Dashboard</h1>
+      <p>Welcome back, Ubong 👋  — 2025/2026 Academic Session</p>
+    </div>
+    <div class="topbar-right">
+      <div class="session-badge">📅 2025/2026 Session</div>
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <div class="avatar" style="width:36px;height:36px;font-size:13px">UA</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- STATUS BANNER -->
+    <div class="status-banner">
+      <div class="status-banner-left">
+        <div class="label">🤖 AI Allocation Result</div>
+        <h2>You've Been Allocated!</h2>
+        <div class="sub">Block A · Female Wing · Floor 2 · Bed 3</div>
+        <div class="status-pill">
+          <div class="dot"></div>
+          Allocation Confirmed
+        </div>
+      </div>
+      <div class="room-card">
+        <div class="room-label">Room Number</div>
+        <div class="room-num">A-205</div>
+        <div class="room-detail">4-Bed Room &nbsp;·&nbsp; Fan + Power</div>
+        <div class="room-detail" style="margin-top:4px; color: #6EE7B7">🏆 92% Compatibility Score</div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon blue">🏨</div>
+        <div class="stat-info">
+          <div class="value">A-205</div>
+          <div class="label">Assigned Room</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">👥</div>
+        <div class="stat-info">
+          <div class="value">3</div>
+          <div class="label">Roommates</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">⭐</div>
+        <div class="stat-info">
+          <div class="value">92%</div>
+          <div class="label">AI Match Score</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">📋</div>
+        <div class="stat-info">
+          <div class="value">Done</div>
+          <div class="label">Preferences</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MIDDLE GRID -->
+    <div class="grid-3">
+
+      <!-- LEFT: Preferences + Roommates -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+
+        <!-- Preference Form Progress -->
+        <div class="card">
+          <div class="card-header">
+            <h3>📋 Preference Form</h3>
+            <span class="annot">ML Input</span>
+          </div>
+          <div class="card-body">
+            <div class="progress-bar-wrap">
+              <div class="progress-label"><span>Completion</span><span style="color:var(--accent);font-weight:700">100%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+            </div>
+            <div class="pref-step">
+              <div class="step-num done">✓</div>
+              <div class="step-info">
+                <div class="step-title">Basic Info & Gender</div>
+                <div class="step-sub">Auto-filled from profile</div>
+              </div>
+              <div class="step-status done">Done</div>
+            </div>
+            <div class="pref-step">
+              <div class="step-num done">✓</div>
+              <div class="step-info">
+                <div class="step-title">Lifestyle Preferences</div>
+                <div class="step-sub">Sleep time, habits, noise level</div>
+              </div>
+              <div class="step-status done">Done</div>
+            </div>
+            <div class="pref-step">
+              <div class="step-num done">✓</div>
+              <div class="step-info">
+                <div class="step-title">Roommate Preferences</div>
+                <div class="step-sub">Same dept, study-focused, etc.</div>
+              </div>
+              <div class="step-status done">Done</div>
+            </div>
+            <div class="pref-step">
+              <div class="step-num done">✓</div>
+              <div class="step-info">
+                <div class="step-title">Special Needs</div>
+                <div class="step-sub">Medical, religious, accessibility</div>
+              </div>
+              <div class="step-status done">Done</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Roommates -->
+        <div class="card">
+          <div class="card-header">
+            <h3>👥 My Roommates</h3>
+            <span class="see-all">View profiles →</span>
+          </div>
+          <div class="card-body">
+            <div class="roommate-item">
+              <div class="rm-avatar" style="background:linear-gradient(135deg,#6366F1,#8B5CF6)">AN</div>
+              <div class="rm-info">
+                <div class="rm-name">Aniekan Ndifreke</div>
+                <div class="rm-dept">Computer Science · 300L</div>
+              </div>
+              <div class="rm-match">94%</div>
+            </div>
+            <div class="roommate-item">
+              <div class="rm-avatar" style="background:linear-gradient(135deg,#EC4899,#F43F5E)">EB</div>
+              <div class="rm-info">
+                <div class="rm-name">Emem Bassey</div>
+                <div class="rm-dept">Engineering · 300L</div>
+              </div>
+              <div class="rm-match">88%</div>
+            </div>
+            <div class="roommate-item">
+              <div class="rm-avatar" style="background:linear-gradient(135deg,#10B981,#059669)">IU</div>
+              <div class="rm-info">
+                <div class="rm-name">Iquo Udoh</div>
+                <div class="rm-dept">Mass Comm · 200L</div>
+              </div>
+              <div class="rm-match">85%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Actions + Hostel Info + Notifications -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <div class="card-header"><h3>⚡ Quick Actions</h3></div>
+          <div class="card-body">
+            <div class="actions-grid">
+              <button class="action-btn primary">
+                <span class="btn-icon">📄</span>
+                <span class="btn-label">Download Letter</span>
+              </button>
+              <button class="action-btn">
+                <span class="btn-icon">🔄</span>
+                <span class="btn-label">Appeal Room</span>
+              </button>
+              <button class="action-btn">
+                <span class="btn-icon">✏️</span>
+                <span class="btn-label">Edit Preferences</span>
+              </button>
+              <button class="action-btn">
+                <span class="btn-icon">👤</span>
+                <span class="btn-label">Update Profile</span>
+              </button>
+            </div>
+            <button class="complaint-btn">🔧 Raise a Complaint / Maintenance Request</button>
+          </div>
+        </div>
+
+        <!-- Hostel Info -->
+        <div class="card">
+          <div class="card-header"><h3>🏨 Hostel Info</h3></div>
+          <div class="card-body">
+            <div class="hostel-map">
+              <div class="map-emoji">🏢</div>
+              <div class="map-title">Block A — Female Hostel</div>
+              <div class="map-sub">Main Campus, Ikot Akpaden</div>
+              <div class="location-tag">📍 Near Faculty of Science</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9">
+                <span style="color:var(--muted)">Capacity</span><span style="font-weight:600">4 Beds</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9">
+                <span style="color:var(--muted)">Facilities</span><span style="font-weight:600">Fan · Power · Borehole</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9">
+                <span style="color:var(--muted)">Warden</span><span style="font-weight:600">Mrs. Okon</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0">
+                <span style="color:var(--muted)">Session</span><span style="font-weight:600">2025/2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="card">
+          <div class="card-header">
+            <h3>🔔 Notifications</h3>
+            <span class="see-all">All (3) →</span>
+          </div>
+          <div class="card-body">
+            <div class="notif-item">
+              <div class="notif-icon green">✅</div>
+              <div class="notif-text">
+                <div class="title">Room Allocated Successfully</div>
+                <div class="desc">You've been assigned Room A-205, Block A.</div>
+                <div class="time">2 hours ago</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-icon blue">🤖</div>
+              <div class="notif-text">
+                <div class="title">AI Matching Complete</div>
+                <div class="desc">Your compatibility score is 92% — great match!</div>
+                <div class="time">2 hours ago</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-icon amber">📢</div>
+              <div class="notif-text">
+                <div class="title">Hostel Rules Published</div>
+                <div class="desc">Please read the 2025/2026 hostel guidelines.</div>
+                <div class="time">Yesterday</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<div class="wireframe-badge">🎨 Wireframe — AKSU HostelAI Student Dashboard</div>
+
+</body>
+</html>
